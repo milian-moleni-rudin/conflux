@@ -28,8 +28,8 @@ for(const [name,dx,dy] of [['horizontal',1,0],['vertical',0,1],['diagonal down',
 }
 
 test('four in a row does not capture',()=>{
- const g=new Engine();for(let x=10;x<14;x++)g.p[at(x,10)]=2;
- g.turn=2;const r=g.play(at(14,10));assert.equal(r.captured,0);
+ const g=new Engine();for(let x=10;x<13;x++)g.p[at(x,10)]=2;
+ g.turn=2;const r=g.play(at(13,10));assert.equal(r.captured,0);
 });
 
 test('opponent marker blocks five',()=>{
@@ -59,7 +59,7 @@ test('captured territory is permanent and unplayable',()=>{
 
 test('a cell with every possible five blocked is not viable',()=>{
  const g=new Engine(),x=15,y=15;
- for(const[dx,dy]of gDirs())for(let k=-4;k<=4;k++)if(k!==0){const xx=x+dx*k,yy=y+dy*k;if(xx>=0&&xx<30&&yy>=0&&yy<30)g.p[at(xx,yy)]=3-1}
+ for(const[dx,dy]of gDirs())for(let k=-4;k<=4;k++)if(k!==0){const xx=x+dx*k,yy=y+dy*k;if(xx>=0&&xx<30&&yy>=0&&yy<30)g.p[at(xx,yy)]=Math.abs(k)%2?1:2}
  assert.equal(g.canMakeThrough(at(x,y),1),false);
  assert.equal(g.canMakeThrough(at(x,y),2),false);
 });
