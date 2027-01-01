@@ -1,6 +1,6 @@
 # Conflux
 
-A minimal 35 × 35 strategy game with permanent connected-component capture.
+A minimal 30 × 30 strategy game with permanent connected-component capture.
 
 ## Run
 Open `index.html` locally. No dependencies or build step.
