@@ -101,8 +101,8 @@ test('a dead area is finalized black when its boundary remains tied',()=>{
 });
 test('451 territory is a win, 450 is not',()=>{
  const g=new Engine();g.o.fill(0);for(let i=0;i<375;i++)g.o[i]=1;
- g.turn=2;g.play(899);assert.equal(g.over,false);
- g.o[748]=1;g.turn=2;g.play(749);assert.equal(g.over,true);assert.equal(g.winner,1);
+ g.turn=2;g.play(749);assert.equal(g.over,false);
+ g.o[748]=1;g.turn=2;g.play(747);assert.equal(g.over,true);assert.equal(g.winner,1);
 });
 
 test('undo restores game state including dead areas and turn',()=>{
