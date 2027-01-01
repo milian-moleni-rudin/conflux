@@ -1,7 +1,7 @@
-const test = require('node:test');
-const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const vm = require('node:vm');
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
 
 const html = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 const source = html.slice(html.indexOf('class Engine{'), html.indexOf('\nclass Bot{'));
@@ -65,34 +65,39 @@ test('a cell with every possible five blocked is not viable',()=>{
 });
 function gDirs(){return [[1,0],[0,1],[1,1],[1,-1]]}
 
-test('dead areas connect diagonally and remain black after final tie',()=>{
- const g=new Engine();g.dead[at(0,0)]=1;g.dead[at(1,1)]=1;g.resolveDead(true);
- assert.equal(g.dead[at(0,0)],2);assert.equal(g.dead[at(1,1)],2);
-});
-
-test('dead area includes empty and occupied cells and connects diagonally',()=>{
- const g=new Engine();
- // A compact 2x2 empty pocket is connected diagonally and blocked from all five-lines by territory.
- const cells=[at(10,10),at(11,10),at(10,11),at(11,11)];
- for(let y=8;y<=13;y++)for(let x=8;x<=13;x++)if(!cells.includes(at(x,y)))g.o[at(x,y)]=1;
- // One occupied piece inside the area is part of the same area, not a separator.
- g.p[at(10,10)]=2;
- g.resolveDead(false);
- for(const i of cells)assert.equal(g.o[i],1);
+function enclosedPocket(g,area,owner=1){
+ const xs=area.map(i=>i%30),ys=area.map(i=>Math.floor(i/30));
+ const minX=Math.min(...xs)-1,maxX=Math.max(...xs)+1,minY=Math.min(...ys)-1,maxY=Math.max(...ys)+1;
+ for(let y=minY;y<=maxY;y++)for(let x=minX;x<=maxX;x++)if(!area.includes(at(x,y)))g.o[at(x,y)]=owner;
+}
+test('dead area connects diagonally and awards the complete enclosed region',()=>{
+ const g=new Engine(),area=[at(10,10),at(11,10),at(10,11),at(11,11)];
+ enclosedPocket(g,area,1);g.p[at(10,10)]=2;g.resolveDead(false);
+ for(const i of area)assert.equal(g.o[i],1);
 });
 test('dead area is awarded as one whole region by total boundary count',()=>{
  const g=new Engine(),area=[at(10,10),at(11,10),at(10,11),at(11,11)];
- for(let y=8;y<=13;y++)for(let x=8;x<=13;x++)if(!area.includes(at(x,y)))g.o[at(x,y)]=2;
- g.o[at(12,10)]=1;
- g.resolveDead(false);
+ enclosedPocket(g,area,2);g.o[at(12,10)]=1;g.resolveDead(false);
  for(const i of area)assert.equal(g.o[i],2);
 });
-test('dead area touching an open region is not split into isolated dead cells',()=>{
- const g=new Engine();
- // The whole non-territory component remains alive if any five is still possible anywhere in it.
- g.dead[at(10,10)]=1;g.p[at(11,10)]=1;
+test('an unresolved enclosed tie stays blocked and is awarded when boundary changes',()=>{
+ const g=new Engine(),area=[at(10,10)];
+ enclosedPocket(g,area,1);
+ // Balance the boundary count by changing one of the eight adjacent territory cells.
+ g.o[at(9,10)]=2;g.o[at(9,9)]=2;g.o[at(10,9)]=2;g.o[at(11,9)]=2;
+ g.o[at(11,10)]=1;g.o[at(11,11)]=1;g.o[at(10,11)]=1;g.o[at(9,11)]=1;
  g.resolveDead(false);
- assert.equal(g.o[at(10,10)],0);
+ assert.equal(g.o[at(10,10)],0);assert.equal(g.dead[at(10,10)],1);assert.equal(g.valid(at(10,10)),false);
+ g.o[at(8,10)]=2;g.resolveDead(false);
+ assert.equal(g.o[at(10,10)],2);assert.equal(g.dead[at(10,10)],0);
+});
+test('a dead area is finalized black when its boundary remains tied',()=>{
+ const g=new Engine(),area=[at(10,10)];
+ enclosedPocket(g,area,1);
+ g.o[at(9,10)]=2;g.o[at(9,9)]=2;g.o[at(10,9)]=2;g.o[at(11,9)]=2;
+ g.o[at(11,10)]=1;g.o[at(11,11)]=1;g.o[at(10,11)]=1;g.o[at(9,11)]=1;
+ g.resolveDead(true);
+ assert.equal(g.dead[at(10,10)],2);
 });
 test('451 territory is a win, 450 is not',()=>{
  const g=new Engine();g.o.fill(0);for(let i=0;i<450;i++)g.o[i]=1;
