@@ -6,11 +6,11 @@ import vm from 'node:vm';
 const html = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 const source = html.slice(html.indexOf('class Engine{'), html.indexOf('\nclass Bot{'));
 assert.ok(source.startsWith('class Engine{'), 'Engine source must exist');
-const sandbox = { N:30, T:900, D:[[1,0],[0,1],[1,1],[1,-1]], G:[], xy:i=>[i%30,Math.floor(i/30)], inside:(x,y)=>x>=0&&x<30&&y>=0&&y<30 };
+const sandbox = { W:25, H:30, T:750, D:[[1,0],[0,1],[1,1],[1,-1]], G:[], xy:i=>[i%25,Math.floor(i/25)], inside:(x,y)=>x>=0&&x<25&&y>=0&&y<30 };
 for(let y=-1;y<=1;y++)for(let x=-1;x<=1;x++)if(x||y)sandbox.G.push([x,y]);
 vm.runInNewContext(source+';globalThis.Engine=Engine;', sandbox);
 const Engine = sandbox.Engine;
-const at=(x,y)=>y*30+x;
+const at=(x,y)=>y*25+x;
 
 test('red always starts and turns alternate',()=>{
  const g=new Engine(); assert.equal(g.turn,2);
@@ -66,7 +66,7 @@ test('a cell with every possible five blocked is not viable',()=>{
 function gDirs(){return [[1,0],[0,1],[1,1],[1,-1]]}
 
 function enclosedPocket(g,area,owner=1){
- const xs=area.map(i=>i%30),ys=area.map(i=>Math.floor(i/30));
+ const xs=area.map(i=>i%30),ys=area.map(i=>Math.floor(i/25));
  const minX=Math.min(...xs)-1,maxX=Math.max(...xs)+1,minY=Math.min(...ys)-1,maxY=Math.max(...ys)+1;
  for(let y=minY;y<=maxY;y++)for(let x=minX;x<=maxX;x++)if(!area.includes(at(x,y)))g.o[at(x,y)]=owner;
 }
@@ -100,9 +100,9 @@ test('a dead area is finalized black when its boundary remains tied',()=>{
  assert.equal(g.dead[at(10,10)],2);
 });
 test('451 territory is a win, 450 is not',()=>{
- const g=new Engine();g.o.fill(0);for(let i=0;i<450;i++)g.o[i]=1;
+ const g=new Engine();g.o.fill(0);for(let i=0;i<375;i++)g.o[i]=1;
  g.turn=2;g.play(899);assert.equal(g.over,false);
- g.o[898]=1;g.turn=2;g.play(897);assert.equal(g.over,true);assert.equal(g.winner,1);
+ g.o[748]=1;g.turn=2;g.play(749);assert.equal(g.over,true);assert.equal(g.winner,1);
 });
 
 test('undo restores game state including dead areas and turn',()=>{
