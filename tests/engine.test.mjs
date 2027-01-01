@@ -79,3 +79,19 @@ test('451 territory is a win, 450 is not',()=>{
 test('undo restores game state including dead areas and turn',()=>{
  const g=new Engine();const before=g.turn;g.play(at(10,10));assert.equal(g.undo(),true);assert.equal(g.turn,before);assert.equal(g.moves,0);assert.equal(g.p[at(10,10)],0);
 });
+
+test('dead area is awarded by direct boundary count',()=>{
+ const g=new Engine(),i=at(10,10);g.dead[i]=1;g.o[at(9,10)]=1;g.o[at(9,9)]=1;g.o[at(11,10)]=2;
+ g.resolveDead(false);assert.equal(g.o[i],1);
+});
+
+test('equal boundary count uses connected territory size',()=>{
+ const g=new Engine(),i=at(10,10);g.dead[i]=1;g.o[at(9,10)]=1;g.o[at(8,10)]=1;g.o[at(11,10)]=2;
+ g.resolveDead(false);assert.equal(g.o[i],1);
+});
+
+test('an unresolved tie stays unplayable and can later be awarded',()=>{
+ const g=new Engine(),i=at(10,10);g.dead[i]=1;g.o[at(9,10)]=1;g.o[at(11,10)]=2;
+ g.resolveDead(false);assert.equal(g.dead[i],1);assert.equal(g.valid(i),false);
+ g.o[at(8,10)]=1;g.resolveDead(false);assert.equal(g.o[i],1);assert.equal(g.dead[i],0);
+});
