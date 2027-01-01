@@ -17,12 +17,31 @@ capture(i,p){const q=[i],seen=new Uint8Array(T);seen[i]=1;let count=0;for(let k=
 canMakeThrough(i,p){const[x,y]=xy(i);for(const[dx,dy]of D){for(let off=-4;off<=0;off++){const sx=x+dx*off,sy=y+dy*off,ex=sx+dx*4,ey=sy+dy*4;if(!inside(sx,sy)||!inside(ex,ey))continue;let ok=true;for(let k=0;k<5;k++){const z=(sy+dy*k)*N+sx+dx*k;if(this.o[z]||this.dead[z]||(this.p[z]&&this.p[z]!==p)){ok=false;break}}if(ok)return true}}return false}
 anyPossible(){for(const[dx,dy]of D)for(let y=0;y<N;y++)for(let x=0;x<N;x++){const ex=x+dx*4,ey=y+dy*4;if(!inside(ex,ey))continue;for(const p of[1,2]){let ok=true;for(let k=0;k<5;k++){const z=(y+dy*k)*N+x+dx*k;if(this.o[z]||this.dead[z]||(this.p[z]&&this.p[z]!==p)){ok=false;break}}if(ok)return true}}return false}
 territoryComponentSizes(area){const boundary=[new Set(),new Set()];for(const i of area){const[x,y]=xy(i);for(const[dx,dy]of G){const a=x+dx,b=y+dy;if(!inside(a,b))continue;const z=b*N+a;if(this.o[z]===1)boundary[0].add(z);if(this.o[z]===2)boundary[1].add(z)}}const sizes=[0,0];for(let p=1;p<=2;p++){const seen=new Uint8Array(T);for(const seed of boundary[p-1]){if(seen[seed])continue;const q=[seed];seen[seed]=1;let size=0;for(let k=0;k<q.length;k++){const j=q[k],[x,y]=xy(j);size++;for(const[dx,dy]of G){const a=x+dx,b=y+dy;if(!inside(a,b))continue;const z=b*N+a;if(!seen[z]&&this.o[z]===p){seen[z]=1;q.push(z)}}}sizes[p-1]+=size}}return{adj:[boundary[0].size,boundary[1].size],sizes}}
-resolveDead(final=false){const newlyDead=[];for(let i=0;i<T;i++)if(!this.p[i]&&!this.o[i]&&!this.dead[i]&&!this.canMakeThrough(i,1)&&!this.canMakeThrough(i,2))newlyDead.push(i);for(const i of newlyDead)this.dead[i]=1;
-const fullSeen=new Uint8Array(T);for(let i=0;i<T;i++){if(this.o[i]||this.dead[i]||fullSeen[i])continue;const q=[i],area=[];fullSeen[i]=1;let full=true,possible=false;for(let k=0;k<q.length;k++){const j=q[k],[x,y]=xy(j);area.push(j);if(!this.p[j])full=false;if(this.canMakeThrough(j,1)||this.canMakeThrough(j,2))possible=true;for(const[dx,dy]of G){const a=x+dx,b=y+dy;if(!inside(a,b))continue;const z=b*N+a;if(!this.o[z]&&!this.dead[z]&&!fullSeen[z]){fullSeen[z]=1;q.push(z)}}}if(full&&!possible){const{adj,sizes}=this.territoryComponentSizes(area);let owner=0;if(adj[0]!==adj[1])owner=adj[0]>adj[1]?1:2;else if(sizes[0]!==sizes[1])owner=sizes[0]>sizes[1]?1:2;if(owner){for(const z of area){this.o[z]=owner;this.p[z]=0}}else{for(const z of area){this.dead[z]=final?2:1;this.p[z]=0}}}}
-
-const seen=new Uint8Array(T);for(let i=0;i<T;i++){if(this.dead[i]!==1||seen[i])continue;const q=[i],area=[];seen[i]=1;for(let k=0;k<q.length;k++){const j=q[k],[x,y]=xy(j);area.push(j);for(const[dx,dy]of G){const a=x+dx,b=y+dy;if(!inside(a,b))continue;const z=b*N+a;if(this.dead[z]===1&&!seen[z]){seen[z]=1;q.push(z)}}}const{adj,sizes}=this.territoryComponentSizes(area);let owner=0;if(adj[0]!==adj[1])owner=adj[0]>adj[1]?1:2;else if(sizes[0]!==sizes[1])owner=sizes[0]>sizes[1]?1:2;if(owner){for(const z of area){this.o[z]=owner;this.dead[z]=0}}else if(final){for(const z of area)this.dead[z]=2}}}
+resolveDead(final=false){
+const seen=new Uint8Array(T);
+for(let i=0;i<T;i++){
+ if(this.o[i]||seen[i])continue;
+ const q=[i],area=[];seen[i]=1;let possible=false;
+ for(let k=0;k<q.length;k++){
+  const j=q[k],[x,y]=xy(j);area.push(j);
+  if(this.canMakeThrough(j,1)||this.canMakeThrough(j,2))possible=true;
+  for(const[dx,dy]of G){
+   const a=x+dx,b=y+dy;if(!inside(a,b))continue;
+   const z=b*N+a;
+   if(!this.o[z]&&!seen[z]){seen[z]=1;q.push(z)}
+  }
+ }
+ if(possible)continue;
+ const{adj,sizes}=this.territoryComponentSizes(area);
+ let owner=0;
+ if(adj[0]!==adj[1])owner=adj[0]>adj[1]?1:2;
+ else if(sizes[0]!==sizes[1])owner=sizes[0]>sizes[1]?1:2;
+ if(owner){for(const z of area){this.o[z]=owner;this.p[z]=0;this.dead[z]=0}}
+ else{for(const z of area)this.dead[z]=final?2:1}
+}
+}
 finish(){this.over=true;this.resolveDead(true);const a=this.o.filter(x=>x===1).length,b=this.o.filter(x=>x===2).length;this.winner=a>b?1:b>a?2:0}
-play(i){if(this.over||!this.valid(i))return null;this.h.push({p:this.p.slice(),o:this.o.slice(),dead:this.dead.slice(),turn:this.turn,moves:this.moves,last:this.last,over:this.over,winner:this.winner});const p=this.turn;this.p[i]=p;this.moves++;this.last=i;const captured=this.five(i,p)?this.capture(i,p):0;this.resolveDead(false);const a=this.o.filter(x=>x===1).length,b=this.o.filter(x=>x===2).length;if(a>450||b>450){this.over=true;this.winner=a>b?1:2}else if(!this.anyPossible())this.finish();this.turn=3-p;return{p,captured,over:this.over,winner:this.winner}}
+play(i){if(this.over||!this.valid(i))return null;this.h.push({p:this.p.slice(),o:this.o.slice(),dead:this.dead.slice(),turn:this.turn,moves:this.moves,last:this.last,over:this.over,winner:this.winner});const p=this.turn;this.p[i]=p;this.moves++;this.last=i;const captured=this.five(i,p)?this.capture(i,p):0;this.resolveDead(false);const a=this.o.filter(x=>x===1).length,b=this.o.filter(x=>x===2).length;if(a>450||b>450){this.finish()}else if(!this.anyPossible())this.finish();this.turn=3-p;return{p,captured,over:this.over,winner:this.winner}}
 undo(){const s=this.h.pop();if(!s)return false;Object.assign(this,s);return true}
 }
 class Bot{choose(g,player){const free=[];for(let i=0;i<T;i++)if(g.valid(i))free.push(i);for(const p of[player,3-player]){const wins=[];for(const i of free){g.p[i]=p;const yes=g.five(i,p);g.p[i]=0;if(yes)wins.push(i)}if(wins.length)return wins[Math.floor(Math.random()*wins.length)]}const hasTerritory=g.o.some(Boolean);if(hasTerritory){const[lx,ly]=xy(g.last);let candidates=free.map(i=>{const[x,y]=xy(i);const d=Math.max(Math.abs(x-lx),Math.abs(y-ly));return{i,d}}).filter(v=>v.d>0&&v.d<=2);if(candidates.length){const nearest=Math.min(...candidates.map(v=>v.d));const frontier=candidates.filter(v=>v.d===nearest);return frontier[Math.floor(Math.random()*frontier.length)].i}}let best=-Infinity,choices=[];for(const i of free){const[x,y]=xy(i);let v=0;for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++)if((dx||dy)&&inside(x+dx,y+dy)&&g.p[(y+dy)*N+x+dx])v+=1/(Math.abs(dx)+Math.abs(dy));v+=Math.random()*.08;if(v>best){best=v;choices=[i]}else if(v===best)choices.push(i)}if(best===0){const center=free.map(i=>{const[x,y]=xy(i);return{ i,d:Math.abs(x-14.5)+Math.abs(y-14.5)}}).sort((a,b)=>a.d-b.d);const d=center[0]?.d;choices=center.filter(v=>v.d===d).map(v=>v.i)}return choices[Math.floor(Math.random()*choices.length)]??-1}}
