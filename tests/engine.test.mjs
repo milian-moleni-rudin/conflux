@@ -110,17 +110,18 @@ test('undo restores game state including dead areas and turn',()=>{
 });
 
 test('dead area is awarded by direct boundary count',()=>{
- const g=new Engine(),i=at(10,10);g.dead[i]=1;g.o[at(9,10)]=1;g.o[at(9,9)]=1;g.o[at(11,10)]=2;
+ const g=new Engine(),i=at(10,10);enclosedPocket(g,[i],1);g.o[at(9,10)]=2;
  g.resolveDead(false);assert.equal(g.o[i],1);
 });
-
 test('equal boundary count uses connected territory size',()=>{
- const g=new Engine(),i=at(10,10);g.dead[i]=1;g.o[at(9,10)]=1;g.o[at(8,10)]=1;g.o[at(11,10)]=2;
- g.resolveDead(false);assert.equal(g.o[i],1);
+ const g=new Engine(),i=at(10,10);enclosedPocket(g,[i],1);
+ g.o[at(9,10)]=2;g.o[at(9,9)]=2;g.o[at(10,9)]=2;g.o[at(11,9)]=2;
+ g.o[at(12,11)]=1;g.resolveDead(false);assert.equal(g.o[i],1);
 });
-
-test('an unresolved tie stays unplayable and can later be awarded',()=>{
- const g=new Engine(),i=at(10,10);g.dead[i]=1;g.o[at(9,10)]=1;g.o[at(11,10)]=2;
+test('an unresolved tie stays blocked and can later be awarded',()=>{
+ const g=new Engine(),i=at(10,10);enclosedPocket(g,[i],1);
+ g.o[at(9,10)]=2;g.o[at(9,9)]=2;g.o[at(10,9)]=2;g.o[at(11,9)]=2;
+ g.o[at(11,10)]=1;g.o[at(11,11)]=1;g.o[at(10,11)]=1;g.o[at(9,11)]=1;
  g.resolveDead(false);assert.equal(g.dead[i],1);assert.equal(g.valid(i),false);
- g.o[at(8,10)]=1;g.resolveDead(false);assert.equal(g.o[i],1);assert.equal(g.dead[i],0);
+ g.o[at(8,10)]=2;g.resolveDead(false);assert.equal(g.o[i],2);assert.equal(g.dead[i],0);
 });
