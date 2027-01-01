@@ -59,14 +59,14 @@ test('captured territory is permanent and unplayable',()=>{
 
 test('a cell with every possible five blocked is not viable',()=>{
  const g=new Engine(),x=15,y=15;
- for(const[dx,dy]of gDirs())for(let k=-4;k<=4;k++)if(k!==0){const xx=x+dx*k,yy=y+dy*k;if(xx>=0&&xx<30&&yy>=0&&yy<30)g.p[at(xx,yy)]=Math.abs(k)%2?1:2}
+ for(const[dx,dy]of gDirs())for(let k=-4;k<=4;k++)if(k!==0){const xx=x+dx*k,yy=y+dy*k;if(xx>=0&&xx<25&&yy>=0&&yy<30)g.p[at(xx,yy)]=Math.abs(k)%2?1:2}
  assert.equal(g.canMakeThrough(at(x,y),1),false);
  assert.equal(g.canMakeThrough(at(x,y),2),false);
 });
 function gDirs(){return [[1,0],[0,1],[1,1],[1,-1]]}
 
 function enclosedPocket(g,area,owner=1){
- const xs=area.map(i=>i%30),ys=area.map(i=>Math.floor(i/25));
+ const xs=area.map(i=>i%25),ys=area.map(i=>Math.floor(i/25));
  const minX=Math.min(...xs)-1,maxX=Math.max(...xs)+1,minY=Math.min(...ys)-1,maxY=Math.max(...ys)+1;
  for(let y=minY;y<=maxY;y++)for(let x=minX;x<=maxX;x++)if(!area.includes(at(x,y)))g.o[at(x,y)]=owner;
 }
