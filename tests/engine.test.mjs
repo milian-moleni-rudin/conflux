@@ -82,10 +82,10 @@ test('dead area includes empty and occupied cells and connects diagonally',()=>{
 });
 test('dead area is awarded as one whole region by total boundary count',()=>{
  const g=new Engine(),area=[at(10,10),at(11,10),at(10,11),at(11,11)];
- for(const i of area)g.dead[i]=1;
- g.o[at(9,10)]=1;g.o[at(9,11)]=1;g.o[at(12,10)]=2;
+ for(let y=8;y<=13;y++)for(let x=8;x<=13;x++)if(!area.includes(at(x,y)))g.o[at(x,y)]=2;
+ g.o[at(12,10)]=1;
  g.resolveDead(false);
- for(const i of area)assert.equal(g.o[i],1);
+ for(const i of area)assert.equal(g.o[i],2);
 });
 test('dead area touching an open region is not split into isolated dead cells',()=>{
  const g=new Engine();
