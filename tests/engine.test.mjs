@@ -6,11 +6,11 @@ import vm from 'node:vm';
 const html = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 const source = html.slice(html.indexOf('class Engine{'), html.indexOf('\nclass Bot{'));
 assert.ok(source.startsWith('class Engine{'), 'Engine source must exist');
-const sandbox = { W:25, H:30, T:750, D:[[1,0],[0,1],[1,1],[1,-1]], G:[], xy:i=>[i%25,Math.floor(i/25)], inside:(x,y)=>x>=0&&x<25&&y>=0&&y<30 };
+const sandbox = { W:35, H:25, T:875, D:[[1,0],[0,1],[1,1],[1,-1]], G:[], xy:i=>[i%35,Math.floor(i/35)], inside:(x,y)=>x>=0&&x<35&&y>=0&&y<25 };
 for(let y=-1;y<=1;y++)for(let x=-1;x<=1;x++)if(x||y)sandbox.G.push([x,y]);
 vm.runInNewContext(source+';globalThis.Engine=Engine;', sandbox);
 const Engine = sandbox.Engine;
-const at=(x,y)=>y*25+x;
+const at=(x,y)=>y*35+x;
 
 test('red always starts and turns alternate',()=>{
  const g=new Engine(); assert.equal(g.turn,2);
@@ -59,14 +59,14 @@ test('captured territory is permanent and unplayable',()=>{
 
 test('a cell with every possible five blocked is not viable',()=>{
  const g=new Engine(),x=15,y=15;
- for(const[dx,dy]of gDirs())for(let k=-4;k<=4;k++)if(k!==0){const xx=x+dx*k,yy=y+dy*k;if(xx>=0&&xx<25&&yy>=0&&yy<30)g.p[at(xx,yy)]=Math.abs(k)%2?1:2}
+ for(const[dx,dy]of gDirs())for(let k=-4;k<=4;k++)if(k!==0){const xx=x+dx*k,yy=y+dy*k;if(xx>=0&&xx<35&&yy>=0&&yy<25)g.p[at(xx,yy)]=Math.abs(k)%2?1:2}
  assert.equal(g.canMakeThrough(at(x,y),1),false);
  assert.equal(g.canMakeThrough(at(x,y),2),false);
 });
 function gDirs(){return [[1,0],[0,1],[1,1],[1,-1]]}
 
 function enclosedPocket(g,area,owner=1){
- const xs=area.map(i=>i%25),ys=area.map(i=>Math.floor(i/25));
+ const xs=area.map(i=>i%35),ys=area.map(i=>Math.floor(i/35));
  const minX=Math.min(...xs)-1,maxX=Math.max(...xs)+1,minY=Math.min(...ys)-1,maxY=Math.max(...ys)+1;
  for(let y=minY;y<=maxY;y++)for(let x=minX;x<=maxX;x++)if(!area.includes(at(x,y)))g.o[at(x,y)]=owner;
 }
@@ -99,10 +99,10 @@ test('a dead area is finalized black when its boundary remains tied',()=>{
  g.resolveDead(true);
  assert.equal(g.dead[at(10,10)],2);
 });
-test('376 territory is a win, 375 is not',()=>{
- const g=new Engine();g.o.fill(0);for(let i=0;i<375;i++)g.o[i]=1;
- g.turn=2;g.play(749);assert.equal(g.over,false);
- g.o[748]=1;g.turn=2;g.play(747);assert.equal(g.over,true);assert.equal(g.winner,1);
+test('438 territory is a win, 437 is not',()=>{
+ const g=new Engine();g.o.fill(0);for(let i=0;i<437;i++)g.o[i]=1;
+ g.turn=2;g.play(874);assert.equal(g.over,false);
+ g.o[437]=1;g.turn=2;g.play(873);assert.equal(g.over,true);assert.equal(g.winner,1);
 });
 
 test('undo restores game state including dead areas and turn',()=>{
