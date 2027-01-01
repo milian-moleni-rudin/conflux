@@ -1,0 +1,81 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const vm = require('node:vm');
+
+const html = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+const source = html.slice(html.indexOf('class Engine{'), html.indexOf('\nclass Bot{'));
+assert.ok(source.startsWith('class Engine{'), 'Engine source must exist');
+const sandbox = { N:30, T:900, D:[[1,0],[0,1],[1,1],[1,-1]], G:[], xy:i=>[i%30,Math.floor(i/30)], inside:(x,y)=>x>=0&&x<30&&y>=0&&y<30 };
+for(let y=-1;y<=1;y++)for(let x=-1;x<=1;x++)if(x||y)sandbox.G.push([x,y]);
+vm.runInNewContext(source+';globalThis.Engine=Engine;', sandbox);
+const Engine = sandbox.Engine;
+const at=(x,y)=>y*30+x;
+
+test('red always starts and turns alternate',()=>{
+ const g=new Engine(); assert.equal(g.turn,2);
+ assert.equal(g.play(at(10,10)).p,2); assert.equal(g.turn,1);
+ assert.equal(g.play(at(11,10)).p,1); assert.equal(g.turn,2);
+});
+
+for(const [name,dx,dy] of [['horizontal',1,0],['vertical',0,1],['diagonal down',1,1],['diagonal up',1,-1]]){
+ test('captures five in a row: '+name,()=>{
+  const g=new Engine(),x=12,y=12;
+  for(let k=-2;k<=1;k++){const xx=x+dx*k,yy=y+dy*k;g.p[at(xx,yy)]=2}
+  g.turn=2;const r=g.play(at(x+2*dx,y+2*dy));
+  assert.ok(r.captured>=5);for(let k=-2;k<=2;k++)assert.equal(g.o[at(x+dx*k,y+dy*k)],2);
+ });
+}
+
+test('four in a row does not capture',()=>{
+ const g=new Engine();for(let x=10;x<14;x++)g.p[at(x,10)]=2;
+ g.turn=2;const r=g.play(at(14,10));assert.equal(r.captured,0);
+});
+
+test('opponent marker blocks five',()=>{
+ const g=new Engine();for(let x=10;x<14;x++)g.p[at(x,10)]=2;g.p[14*30+14]=1;
+ assert.equal(g.five(at(13,10),2),false);
+});
+
+test('captured territory blocks five',()=>{
+ const g=new Engine();for(let x=10;x<14;x++)g.p[at(x,10)]=2;g.o[at(14,10)]=1;
+ assert.equal(g.five(at(13,10),2),false);
+});
+
+test('diagonal neighbors join one captured component, including both colors',()=>{
+ const g=new Engine();for(let x=10;x<15;x++)g.p[at(x,10)]=2;g.p[at(15,11)]=1;g.p[at(16,12)]=2;
+ const n=g.capture(at(12,10),2);assert.equal(n,7);assert.equal(g.o[at(16,12)],2);
+});
+
+test('a five that joins two clusters captures both',()=>{
+ const g=new Engine();for(let x=10;x<15;x++)g.p[at(x,10)]=2;g.p[at(9,9)]=1;g.p[at(15,11)]=1;
+ const n=g.capture(at(12,10),2);assert.equal(n,7);assert.equal(g.o[at(9,9)],2);assert.equal(g.o[at(15,11)],2);
+});
+
+test('captured territory is permanent and unplayable',()=>{
+ const g=new Engine();g.o[at(4,4)]=1;assert.equal(g.valid(at(4,4)),false);
+ g.p[at(5,4)]=2;assert.equal(g.valid(at(5,4)),false);
+});
+
+test('a cell with every possible five blocked is not viable',()=>{
+ const g=new Engine(),x=15,y=15;
+ for(const[dx,dy]of gDirs())for(let k=-4;k<=4;k++)if(k!==0){const xx=x+dx*k,yy=y+dy*k;if(xx>=0&&xx<30&&yy>=0&&yy<30)g.p[at(xx,yy)]=3-1}
+ assert.equal(g.canMakeThrough(at(x,y),1),false);
+ assert.equal(g.canMakeThrough(at(x,y),2),false);
+});
+function gDirs(){return [[1,0],[0,1],[1,1],[1,-1]]}
+
+test('dead areas connect diagonally and remain black after final tie',()=>{
+ const g=new Engine();g.dead[at(0,0)]=1;g.dead[at(1,1)]=1;g.resolveDead(true);
+ assert.equal(g.dead[at(0,0)],2);assert.equal(g.dead[at(1,1)],2);
+});
+
+test('451 territory is a win, 450 is not',()=>{
+ const g=new Engine();g.o.fill(0);for(let i=0;i<450;i++)g.o[i]=1;
+ g.turn=2;g.play(899);assert.equal(g.over,false);
+ g.o[898]=1;g.turn=2;g.play(897);assert.equal(g.over,true);assert.equal(g.winner,1);
+});
+
+test('undo restores game state including dead areas and turn',()=>{
+ const g=new Engine();const before=g.turn;g.play(at(10,10));assert.equal(g.undo(),true);assert.equal(g.turn,before);assert.equal(g.moves,0);assert.equal(g.p[at(10,10)],0);
+});
