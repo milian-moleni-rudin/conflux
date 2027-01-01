@@ -33,8 +33,8 @@ test('four in a row does not capture',()=>{
 });
 
 test('opponent marker blocks five',()=>{
- const g=new Engine();for(let x=10;x<14;x++)g.p[at(x,10)]=2;g.p[14*30+14]=1;
- assert.equal(g.five(at(13,10),2),false);
+ const g=new Engine();for(let x=10;x<13;x++)g.p[at(x,10)]=2;g.p[at(13,10)]=1;g.p[at(14,10)]=2;
+ assert.equal(g.five(at(14,10),2),false);
 });
 
 test('captured territory blocks five',()=>{
