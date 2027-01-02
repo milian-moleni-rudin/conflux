@@ -158,7 +158,7 @@ function render(message){
   if(d===2)c.classList.add('dead-black');if(i===g.last)c.classList.add('last');
  }
  $('s2').textContent=red;$('s1').textContent=blue;
- $('undoMatch').disabled=!g.h.length||g.over;
+ $('undoMatch').disabled=g.moves<2||g.over;
  $('suggestMove').disabled=g.over||paused||g.turn!==humanPlayer;
  $('pauseMatch').textContent=paused?'Återuppta match':'Pausa match';
  if(message)actionStatus(message);
