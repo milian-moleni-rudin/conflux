@@ -92,7 +92,7 @@ body{background:#f7f4ef;color:#49372d}
 <button class="match-action" id="offerDraw" type="button">Erbjud lika</button>
 <button class="match-action danger" id="playerResign" type="button">Lämna match</button>
 </div>
-<div class="match-action-status" id="matchActionStatus" aria-live="polite">Välj matchtyp och starta när du är redo.</div>
+
 </div></div></aside></section></main>
 <script>
 (()=>{'use strict';const W=35,H=25,T=W*H,D=[[1,0],[0,1],[1,1],[1,-1]],G=[];for(let y=-1;y<=1;y++)for(let x=-1;x<=1;x++)if(x||y)G.push([x,y]);const xy=i=>[i%W,Math.floor(i/W)],inside=(x,y)=>x>=0&&x<W&&y>=0&&y<H;
@@ -139,7 +139,6 @@ const $=id=>document.getElementById(id);
 $('axisTop').innerHTML=Array.from({length:W},(_,i)=>'<span>'+(i+1)+'</span>').join('');
 $('axisRight').innerHTML=Array.from({length:H},(_,i)=>'<span>'+String.fromCharCode(65+i)+'</span>').join('');
 for(let i=0;i<T;i++){const b=document.createElement('button');b.className='cell';b.type='button';b.setAttribute('role','gridcell');b.addEventListener('click',()=>human(i));cells.push(b);board.append(b)}
-function actionStatus(message){$('matchActionStatus').textContent=message}
 function clearSuggestion(){if(suggested>=0)cells[suggested].classList.remove('suggested-move');suggested=-1}
 function setMode(mode){matchMode=mode;$('preActions').hidden=mode!=='pre';$('botActions').hidden=mode!=='bot';$('playerActions').hidden=mode!=='player'}
 function updatePlayerNames(){
@@ -192,24 +191,7 @@ function resign(){
  if(leaving!==1&&leaving!==2)return;
  g.over=true;g.winner=3-leaving;completeMatch(g.winner===1?'Blå vinner – Röd lämnade matchen.':'Röd vinner – Blå lämnade matchen.');
 }
-$('startMatch').addEventListener('click',startMatch);
-$('botPickerToggle').addEventListener('click',()=>{const panel=$('botPicker');panel.hidden=!panel.hidden;$('botPickerToggle').setAttribute('aria-expanded',String(!panel.hidden));$('matchSettingsPanel').hidden=true;$('settingsToggle').setAttribute('aria-expanded','false')});
-$('settingsToggle').addEventListener('click',()=>{const panel=$('matchSettingsPanel');panel.hidden=!panel.hidden;$('settingsToggle').setAttribute('aria-expanded',String(!panel.hidden));$('botPicker').hidden=true;$('botPickerToggle').setAttribute('aria-expanded','false')});
 
-$('undoMatch').addEventListener('click',()=>{if(matchMode!=='bot'||!g.h.length)return;clearSuggestion();g.undo();if(g.turn!==humanPlayer&&g.h.length)g.undo();render('Senaste draget ångrades.')});
-$('suggestMove').addEventListener('click',()=>{
- if(matchMode!=='bot'||g.turn!==humanPlayer||paused||g.over)return;
- clearSuggestion();const move=bot.choose(g,humanPlayer);
- if(move<0||!g.valid(move)){actionStatus('Det finns inget förslag just nu.');return}
- suggested=move;cells[move].classList.add('suggested-move');const[x,y]=xy(move);
- actionStatus('Förslag: '+String.fromCharCode(65+y)+(x+1)+'. Draget är markerat på brädet.');
-});
-$('botResign').addEventListener('click',resign);$('playerResign').addEventListener('click',resign);
-$('pauseMatch').addEventListener('click',()=>{
- if(matchMode!=='player')return;
- if(paused){paused=false;render('Matchen återupptas.');return}
- if(confirm('Vill du fråga den andra spelaren om paus?')){paused=true;render('Matchen är pausad. Tryck Återuppta match när ni vill fortsätta.')}
-});
 updatePlayerNames();setMode('pre');render();
 })();
 </script></body></html>
