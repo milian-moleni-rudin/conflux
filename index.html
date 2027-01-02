@@ -210,12 +210,6 @@ $('pauseMatch').addEventListener('click',()=>{
  if(paused){paused=false;render('Matchen återupptas.');return}
  if(confirm('Vill du fråga den andra spelaren om paus?')){paused=true;render('Matchen är pausad. Tryck Återuppta match när ni vill fortsätta.')}
 });
-$('offerDraw').addEventListener('click',()=>{
- if(matchMode!=='player'||g.over)return;
- if(confirm('Erbjud den andra spelaren oavgjort?\n\nOK = acceptera oavgjort\nAvbryt = fortsätt spela')){
-  g.over=true;g.winner=0;completeMatch('Matchen avslutades som oavgjord efter remianbud.');
- }else actionStatus('Remianbudet avböjdes. Matchen fortsätter.');
-});
-updatePlayerNames();setMode('pre');render('Röd börjar när matchen startar.');
+updatePlayerNames();setMode('pre');render();
 })();
 </script></body></html>
