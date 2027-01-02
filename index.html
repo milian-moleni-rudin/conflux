@@ -179,18 +179,6 @@ function human(i){
  render(result.captured?(player===1?'Blå':'Röd')+' fångade '+result.captured+' rutor.':(player===1?'Blå':'Röd')+' placerade sin markör.');
  if(matchMode==='bot'&&g.turn!==humanPlayer)botTimer=setTimeout(()=>{botTimer=null;botMove()},160);
 }
-function startMatch(){
- cancelBot();g.reset();paused=false;clearSuggestion();humanPlayer=Number($('humanSide').value);
- const vsBot=$('botChoice').value==='simple';setMode(vsBot?'bot':'player');updatePlayerNames();
- render(vsBot?'Matchen har startat mot enkel bot.':'Matchen har startat för två spelare. Röd börjar.');
- if(vsBot&&g.turn!==humanPlayer)botTimer=setTimeout(()=>{botTimer=null;botMove()},160);
-}
-function resign(){
- if(!confirm('Vill du lämna matchen och ge upp?'))return;
- const leaving=matchMode==='bot'?humanPlayer:Number(prompt('Vilken spelare ger upp? Ange 1 eller 2.','1'));
- if(leaving!==1&&leaving!==2)return;
- g.over=true;g.winner=3-leaving;completeMatch(g.winner===1?'Blå vinner – Röd lämnade matchen.':'Röd vinner – Blå lämnade matchen.');
-}
 
 updatePlayerNames();setMode('pre');render();
 })();
