@@ -45,7 +45,7 @@ body{background:#f7f4ef;color:#49372d}
 
 /* Match controls: board and scoreboard geometry remain unchanged. */
 .match-actions{width:100%;display:flex;flex-direction:column;gap:9px;margin-top:18px}
-.action-set{display:flex;flex-direction:column;gap:9px;width:100%}
+.action-set{display:flex;flex-direction:column;gap:9px;width:100%}.action-set[hidden],.match-option-panel[hidden]{display:none!important}
 .action-row{display:grid;grid-template-columns:1fr 1fr;gap:9px}
 .match-action{min-height:42px;padding:10px 12px;border:1px solid #cbbdaf;border-radius:7px;background:#f2eee8;color:#49372d;font:650 14px system-ui;cursor:pointer;transition:background .15s,border-color .15s,transform .15s}
 .match-action:hover:not(:disabled){background:#ebe4db;border-color:#a99685}
@@ -80,7 +80,7 @@ body{background:#f7f4ef;color:#49372d}
 <div class="action-row"><button class="match-action" id="botPickerToggle" type="button" aria-expanded="false">Botar</button><button class="match-action" id="settingsToggle" type="button" aria-expanded="false">Matchinställningar</button></div>
 <div class="match-option-panel" id="botPicker" hidden><label for="botChoice">Motståndare<select id="botChoice"><option value="simple">Enkel bot</option><option value="none">Ingen bot · två spelare</option></select></label></div>
 <div class="match-option-panel" id="matchSettingsPanel" hidden><label for="humanSide">Du spelar som<select id="humanSide"><option value="1">Blå (O)</option><option value="2">Röd (X)</option></select></label></div>
-<button class="match-action danger" id="preLeave" type="button">Lämna match</button>
+
 </div>
 <div class="action-set" id="botActions" hidden>
 <button class="match-action" id="undoMatch" type="button">Ångra</button>
@@ -195,7 +195,7 @@ function resign(){
 $('startMatch').addEventListener('click',startMatch);
 $('botPickerToggle').addEventListener('click',()=>{const panel=$('botPicker');panel.hidden=!panel.hidden;$('botPickerToggle').setAttribute('aria-expanded',String(!panel.hidden));$('matchSettingsPanel').hidden=true;$('settingsToggle').setAttribute('aria-expanded','false')});
 $('settingsToggle').addEventListener('click',()=>{const panel=$('matchSettingsPanel');panel.hidden=!panel.hidden;$('settingsToggle').setAttribute('aria-expanded',String(!panel.hidden));$('botPicker').hidden=true;$('botPickerToggle').setAttribute('aria-expanded','false')});
-$('preLeave').addEventListener('click',()=>{cancelBot();g.reset();clearSuggestion();render('Du har lämnat den förberedda matchen.');actionStatus('Ingen match är aktiv.')});
+
 $('undoMatch').addEventListener('click',()=>{if(matchMode!=='bot'||!g.h.length)return;clearSuggestion();g.undo();if(g.turn!==humanPlayer&&g.h.length)g.undo();render('Senaste draget ångrades.')});
 $('suggestMove').addEventListener('click',()=>{
  if(matchMode!=='bot'||g.turn!==humanPlayer||paused||g.over)return;
