@@ -16,12 +16,12 @@ body{background:#f7f4ef;color:#49372d}
 .profile-icon{margin-left:auto;width:36px;height:36px;border:1.5px solid #725746;border-radius:50%;display:grid;place-items:center}
 .profile-icon svg{width:21px;height:21px;fill:none;stroke:#604737;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 .score-panel{position:fixed;left:calc(32px + min(calc((100vw - 80px)*.94),calc((100vh - 84px)*1.32)) + 16px);bottom:32px;width:calc(100vw - 32px - min(calc((100vw - 80px)*.94),calc((100vh - 84px)*1.32)) - 16px - 32px);height:calc((min(calc((100vw - 80px)*.94),calc((100vh - 84px)*1.32)) - 24px)*5/7 + 20px);padding:30px 28px;background:#fffdfa;border:1px solid #cbbdaf;color:#49372d;display:flex;align-items:flex-start;justify-content:flex-start}
-.scoreboard{width:100%;max-width:520px;margin-top:clamp(28px,4vh,48px);display:flex;flex-direction:column;gap:12px}
+.scoreboard{width:100%;max-width:520px;margin-top:clamp(40px,5vh,60px);display:flex;flex-direction:column;gap:12px}
 .score-names{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;padding:0 12px}
 .score-name{font-size:18px;font-weight:720;line-height:1.2;white-space:nowrap}
 .score-name.red-score{text-align:left;color:#bd3440}
 .score-name.blue-score{text-align:right;color:#176bd0}
-.score-main{width:100%;min-height:140px;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;justify-items:center;column-gap:clamp(8px,1.2vw,18px);padding:12px 18px;border:1px solid #cbbdaf;border-radius:9px;background:#fffdfa}
+.score-main{width:100%;min-height:120px;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;justify-items:center;column-gap:clamp(8px,1.2vw,18px);padding:8px 18px;border:1px solid #cbbdaf;border-radius:9px;background:#fffdfa}
 .score-number{display:block;width:3ch;min-width:3ch;text-align:center;font-family:Arial,Helvetica,sans-serif;font-size:clamp(58px,5vw,78px);font-weight:800;letter-spacing:-2.5px;line-height:1;font-variant-numeric:tabular-nums lining-nums;font-feature-settings:"tnum" 1,"lnum" 1;white-space:nowrap;text-shadow:0 1px 0 color-mix(in srgb,currentColor 12%,transparent)}
 .score-red{grid-column:1;color:#bd3440}
 .score-blue{grid-column:3;color:#176bd0}
