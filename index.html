@@ -42,7 +42,26 @@ body{background:#f7f4ef;color:#49372d}
 .score-time.red-time{color:#bd3440}
 .score-time.blue-time{color:#176bd0}
 @media(max-width:760px){.topbar{height:60px;padding:0 16px}.topbar-brand{font-size:20px}.topbar-links{margin-left:auto;gap:12px;font-size:11px}.profile-icon{width:32px;height:32px}.score-panel{display:none}}
-</style></head><body><nav class="topbar" aria-label="Huvudmeny"><div class="topbar-brand">Conflux</div><div class="topbar-links"><span>Spela</span><span>Pussel</span><span>Turneringar</span><span>Regler</span></div><div class="profile-icon" aria-label="Profil"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"></circle><path d="M4.8 20c.6-3.6 3.2-5.5 7.2-5.5s6.6 1.9 7.2 5.5"></path></svg></div></nav><main class="page"><section class="game"><div class="center"><div class="board-shell"><div class="axis-top" id="axisTop" aria-hidden="true"></div><div class="board" id="board" role="grid" aria-label="Spelplan 35 gånger 25"></div><div class="axis-right" id="axisRight" aria-hidden="true"></div></div><div class="controls"><span class="status" id="status" aria-live="polite">Välj en ledig ruta.</span><div class="buttons"><button class="action" id="undo" disabled>Ångra</button><button class="action" id="simulate">Bot vs bot</button><button class="action primary" id="reset">Nytt spel</button></div></div><div class="settings"><label><input id="bot" type="checkbox" checked> Spela mot enkel bot</label><label>Jag spelar som <select id="humanSide"><option value="1">Blå (O)</option><option value="2">Röd (X)</option></select></label><span id="mode">Röd är bot</span></div></div><aside class="score-panel" aria-label="Matchresultat"><div class="scoreboard"><div class="score-names" aria-label="Spelare">
+
+/* Match controls: board and scoreboard geometry remain unchanged. */
+.match-actions{width:100%;display:flex;flex-direction:column;gap:9px;margin-top:18px}
+.action-set{display:flex;flex-direction:column;gap:9px;width:100%}
+.action-row{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.match-action{min-height:42px;padding:10px 12px;border:1px solid #cbbdaf;border-radius:7px;background:#f2eee8;color:#49372d;font:650 14px system-ui;cursor:pointer;transition:background .15s,border-color .15s,transform .15s}
+.match-action:hover:not(:disabled){background:#ebe4db;border-color:#a99685}
+.match-action:active:not(:disabled){transform:translateY(1px)}
+.match-action.primary{background:#49372d;border-color:#49372d;color:#fffdfa}
+.match-action.primary:hover:not(:disabled){background:#604737}
+.match-action.danger{color:#a8323d;border-color:#d9b9b8;background:#fff9f7}
+.match-action:disabled{opacity:.42;cursor:not-allowed}
+.match-action-status{min-height:18px;margin-top:2px;color:#76685e;font-size:12px;line-height:1.4}
+.match-option-panel{padding:11px 12px;border:1px solid #e0d7ce;border-radius:7px;background:#faf7f2;color:#49372d;font-size:12px}
+.match-option-panel label{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.match-option-panel select{max-width:62%;padding:6px 8px;border:1px solid #cbbdaf;border-radius:5px;background:#fffdfa;color:#49372d;font:inherit}
+.suggested-move{outline:3px solid #49372d!important;outline-offset:-3px;background:#f3e7d9!important;z-index:3}
+@media(max-width:760px){.match-actions{display:none}}
+
+</style></head><body><nav class="topbar" aria-label="Huvudmeny"><div class="topbar-brand">Conflux</div><div class="topbar-links"><span>Spela</span><span>Pussel</span><span>Turneringar</span><span>Regler</span></div><div class="profile-icon" aria-label="Profil"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"></circle><path d="M4.8 20c.6-3.6 3.2-5.5 7.2-5.5s6.6 1.9 7.2 5.5"></path></svg></div></nav><main class="page"><section class="game"><div class="center"><div class="board-shell"><div class="axis-top" id="axisTop" aria-hidden="true"></div><div class="board" id="board" role="grid" aria-label="Spelplan 35 gånger 25"></div><div class="axis-right" id="axisRight" aria-hidden="true"></div></div></div><aside class="score-panel" aria-label="Matchresultat"><div class="scoreboard"><div class="score-names" aria-label="Spelare">
 <div class="player-id player-red">
 <div class="player-avatar red-avatar" aria-label="Profilbild Spelare 1">
 <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="15" r="8" fill="currentColor"/><path d="M9 40c.8-8.3 6.2-13 15-13s14.2 4.7 15 13" fill="currentColor"/></svg>
@@ -55,7 +74,26 @@ body{background:#f7f4ef;color:#49372d}
 <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="15" r="8" fill="currentColor"/><path d="M9 40c.8-8.3 6.2-13 15-13s14.2 4.7 15 13" fill="currentColor"/></svg>
 </div>
 </div>
-</div><div class="score-main" aria-label="Poäng"><span class="score-number score-red" id="s2">0</span><span class="score-divider" aria-hidden="true"><i></i><i></i></span><span class="score-number score-blue" id="s1">0</span></div><div class="score-times" aria-label="Spelartid"><div class="score-time red-time" aria-label="Röds tid">00:00</div><div class="score-time blue-time" aria-label="Blås tid">00:00</div></div></div></aside></section></main>
+</div><div class="score-main" aria-label="Poäng"><span class="score-number score-red" id="s2">0</span><span class="score-divider" aria-hidden="true"><i></i><i></i></span><span class="score-number score-blue" id="s1">0</span></div><div class="score-times" aria-label="Spelartid"><div class="score-time red-time" aria-label="Röds tid">00:00</div><div class="score-time blue-time" aria-label="Blås tid">00:00</div></div><div class="match-actions" id="matchActions" aria-label="Matchkontroller">
+<div class="action-set" id="preActions">
+<button class="match-action primary" id="startMatch" type="button">Starta match</button>
+<div class="action-row"><button class="match-action" id="botPickerToggle" type="button" aria-expanded="false">Botar</button><button class="match-action" id="settingsToggle" type="button" aria-expanded="false">Matchinställningar</button></div>
+<div class="match-option-panel" id="botPicker" hidden><label for="botChoice">Motståndare<select id="botChoice"><option value="simple">Enkel bot</option><option value="none">Ingen bot · två spelare</option></select></label></div>
+<div class="match-option-panel" id="matchSettingsPanel" hidden><label for="humanSide">Du spelar som<select id="humanSide"><option value="1">Blå (O)</option><option value="2">Röd (X)</option></select></label></div>
+<button class="match-action danger" id="preLeave" type="button">Lämna match</button>
+</div>
+<div class="action-set" id="botActions" hidden>
+<button class="match-action" id="undoMatch" type="button">Ångra</button>
+<button class="match-action" id="suggestMove" type="button">Förslag på drag</button>
+<button class="match-action danger" id="botResign" type="button">Lämna match</button>
+</div>
+<div class="action-set" id="playerActions" hidden>
+<button class="match-action" id="pauseMatch" type="button">Pausa match</button>
+<button class="match-action" id="offerDraw" type="button">Erbjud lika</button>
+<button class="match-action danger" id="playerResign" type="button">Lämna match</button>
+</div>
+<div class="match-action-status" id="matchActionStatus" aria-live="polite">Välj matchtyp och starta när du är redo.</div>
+</div></div></aside></section></main>
 <script>
 (()=>{'use strict';const W=35,H=25,T=W*H,D=[[1,0],[0,1],[1,1],[1,-1]],G=[];for(let y=-1;y<=1;y++)for(let x=-1;x<=1;x++)if(x||y)G.push([x,y]);const xy=i=>[i%W,Math.floor(i/W)],inside=(x,y)=>x>=0&&x<W&&y>=0&&y<H;
 class Engine{
@@ -95,11 +133,89 @@ play(i){if(this.over||!this.valid(i))return null;this.h.push({p:this.p.slice(),o
 undo(){const s=this.h.pop();if(!s)return false;Object.assign(this,s);return true}
 }
 class Bot{choose(g,player){const free=[];for(let i=0;i<T;i++)if(g.valid(i))free.push(i);for(const p of[player,3-player]){const wins=[];for(const i of free){g.p[i]=p;const yes=g.five(i,p);g.p[i]=0;if(yes)wins.push(i)}if(wins.length)return wins[Math.floor(Math.random()*wins.length)]}const hasTerritory=g.o.some(Boolean);if(hasTerritory){const[lx,ly]=xy(g.last);let candidates=free.map(i=>{const[x,y]=xy(i);const d=Math.max(Math.abs(x-lx),Math.abs(y-ly));return{i,d}}).filter(v=>v.d>0&&v.d<=2);if(candidates.length){const nearest=Math.min(...candidates.map(v=>v.d));const frontier=candidates.filter(v=>v.d===nearest);return frontier[Math.floor(Math.random()*frontier.length)].i}}let best=-Infinity,choices=[];for(const i of free){const[x,y]=xy(i);let v=0;for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++)if((dx||dy)&&inside(x+dx,y+dy)&&g.p[(y+dy)*W+x+dx])v+=1/(Math.abs(dx)+Math.abs(dy));v+=Math.random()*.08;if(v>best){best=v;choices=[i]}else if(v===best)choices.push(i)}if(best===0){const center=free.map(i=>{const[x,y]=xy(i);return{ i,d:Math.abs(x-17)+Math.abs(y-12)}}).sort((a,b)=>a.d-b.d);const d=center[0]?.d;choices=center.filter(v=>v.d===d).map(v=>v.i)}return choices[Math.floor(Math.random()*choices.length)]??-1}}
-const g=new Engine(),bot=new Bot(),board=document.getElementById('board'),cells=[];let humanPlayer=1;document.getElementById('axisTop').innerHTML=Array.from({length:W},(_,i)=>'<span>'+(i+1)+'</span>').join('');document.getElementById('axisRight').innerHTML=Array.from({length:H},(_,i)=>'<span>'+String.fromCharCode(65+i)+'</span>').join('');for(let i=0;i<T;i++){const b=document.createElement('button');b.className='cell';b.type='button';b.setAttribute('role','gridcell');b.addEventListener('click',()=>human(i));cells.push(b);board.append(b)}
-function render(msg){let a=0,b=0;for(let i=0;i<T;i++){const c=cells[i],p=g.p[i],o=g.o[i],d=g.dead[i],flashing=c.classList.contains('award-flash');c.className='cell'+(flashing?' award-flash':'');c.disabled=!!p||!!o||!!d||g.over;c.textContent='';c.classList.toggle('blue',p===1&&!o);c.classList.toggle('red',p===2&&!o);c.classList.toggle('preview-blue',!p&&!o&&!d&&g.turn===1);c.classList.toggle('preview-red',!p&&!o&&!d&&g.turn===2);if(o===1){c.classList.add('owned1');a++}if(o===2){c.classList.add('owned2');b++}if(g.awards.includes(i)){c.classList.remove('award-flash');void c.offsetWidth;c.classList.add('award-flash');c.addEventListener('animationend',()=>c.classList.remove('award-flash'),{once:true})}if(d===2)c.classList.add('dead-black');if(i===g.last)c.classList.add('last')}document.getElementById('s1').textContent=a;document.getElementById('s2').textContent=b;document.getElementById('turn').textContent=g.over?(g.winner?(g.winner===1?'Blå vann':'Röd vann'):'Oavgjort'):(g.turn===1?'Blås tur':'Röds tur');document.getElementById('moves').textContent='Drag '+g.moves;document.getElementById('undo').disabled=!g.h.length;if(msg)document.getElementById('status').textContent=msg;}
-function botMove(){if(g.over||!document.getElementById('bot').checked||g.turn===humanPlayer)return;const player=g.turn,i=bot.choose(g,player);if(i>=0){const r=g.play(i),name=player===1?'Blå':'Röd';render(r.over?(r.winner?name+' vann matchen.':'Matchen blev oavgjord.'):(r.captured?name+' fångade '+r.captured+' rutor.':name+' gjorde sitt drag.'))}}
-function human(i){if(g.over||(document.getElementById('bot').checked&&g.turn!==humanPlayer)||!g.valid(i))return;const r=g.play(i),name=humanPlayer===1?'Blå':'Röd';render(r.over?(r.winner?(r.winner===1?'Blå vann matchen.':'Röd vann matchen.'):'Matchen blev oavgjord.'):(r.captured?name+' fångade '+r.captured+' rutor.':name+' placerade sin markör.'));if(document.getElementById('bot').checked&&g.turn!==humanPlayer)setTimeout(botMove,160)}
-document.getElementById('undo').onclick=()=>{if(!g.undo())return;if(document.getElementById('bot').checked&&g.turn!==humanPlayer&&g.h.length)g.undo();render('Senaste draget ångrades.')};document.getElementById('reset').onclick=()=>{simToken++;const simButton=document.getElementById('simulate');simButton.disabled=false;simButton.textContent='Bot vs bot';g.reset();render('Nytt spel. Röd börjar.');if(document.getElementById('bot').checked&&humanPlayer===1)setTimeout(botMove,160)};function updateMode(){const botEnabled=document.getElementById('bot').checked;document.getElementById('mode').textContent=botEnabled?(humanPlayer===1?'Röd är bot':'Blå är bot'):'Två spelare'}document.getElementById('bot').onchange=()=>{updateMode();if(document.getElementById('bot').checked&&g.turn!==humanPlayer)setTimeout(botMove,160)};document.getElementById('humanSide').onchange=e=>{humanPlayer=Number(e.target.value);updateMode();g.reset();render(humanPlayer===1?'Du spelar blå. Röd börjar.':'Du spelar röd. Röd börjar.');if(document.getElementById('bot').checked&&g.turn!==humanPlayer)setTimeout(botMove,160)};updateMode();render('Röd börjar.');if(document.getElementById('bot').checked&&humanPlayer===1)setTimeout(botMove,160);
-let simToken=0;document.getElementById('simulate').onclick=()=>{const run=++simToken;g.reset();document.getElementById('bot').checked=false;updateMode();let count=0;const button=document.getElementById('simulate');button.disabled=true;button.textContent='Spelar…';render('Botmatch startar.');const step=()=>{if(run!==simToken)return;if(g.over||count>=900){button.disabled=false;button.textContent='Bot vs bot';document.getElementById('status').textContent=(g.over?'Botmatch klar · ':'Simuleringen stoppade · ')+count+' drag. Tryck Nytt spel för att spela igen.';render();return}const player=g.turn,i=bot.choose(g,player);if(i<0||!g.valid(i)){button.disabled=false;button.textContent='Bot vs bot';document.getElementById('status').textContent='Botten hittade inget giltigt drag efter '+count+' drag.';return}const result=g.play(i);count++;render(result.captured?(player===1?'Blå':'Röd')+' fångade '+result.captured+' rutor.':(player===1?'Blå':'Röd')+' · drag '+count);document.getElementById('moves').textContent='Drag '+count;setTimeout(step,24)};setTimeout(step,100)};
+const g=new Engine(),bot=new Bot(),board=document.getElementById('board'),cells=[];
+let humanPlayer=1,matchMode='pre',paused=false,suggested=-1,botTimer=null,simToken=0;
+const $=id=>document.getElementById(id);
+$('axisTop').innerHTML=Array.from({length:W},(_,i)=>'<span>'+(i+1)+'</span>').join('');
+$('axisRight').innerHTML=Array.from({length:H},(_,i)=>'<span>'+String.fromCharCode(65+i)+'</span>').join('');
+for(let i=0;i<T;i++){const b=document.createElement('button');b.className='cell';b.type='button';b.setAttribute('role','gridcell');b.addEventListener('click',()=>human(i));cells.push(b);board.append(b)}
+function actionStatus(message){$('matchActionStatus').textContent=message}
+function clearSuggestion(){if(suggested>=0)cells[suggested].classList.remove('suggested-move');suggested=-1}
+function setMode(mode){matchMode=mode;$('preActions').hidden=mode!=='pre';$('botActions').hidden=mode!=='bot';$('playerActions').hidden=mode!=='player'}
+function updatePlayerNames(){
+ const red=$('.red-score'),blue=$('.blue-score');
+ if(matchMode==='bot'){red.textContent=humanPlayer===2?'Spelare 1':'Bot';blue.textContent=humanPlayer===1?'Spelare 2':'Bot'}
+ else{red.textContent='Spelare 1';blue.textContent='Spelare 2'}
+}
+function render(message){
+ let red=0,blue=0;
+ for(let i=0;i<T;i++){
+  const c=cells[i],p=g.p[i],o=g.o[i],d=g.dead[i];
+  c.className='cell';c.disabled=matchMode==='pre'||paused||g.over||!!p||!!o||!!d||(matchMode==='bot'&&g.turn!==humanPlayer);
+  c.textContent='';c.classList.toggle('blue',p===1&&!o);c.classList.toggle('red',p===2&&!o);
+  c.classList.toggle('preview-blue',!p&&!o&&!d&&g.turn===1);c.classList.toggle('preview-red',!p&&!o&&!d&&g.turn===2);
+  if(o===1){c.classList.add('owned1');blue++}if(o===2){c.classList.add('owned2');red++}
+  if(d===2)c.classList.add('dead-black');if(i===g.last)c.classList.add('last');
+ }
+ $('s2').textContent=red;$('s1').textContent=blue;
+ $('undoMatch').disabled=!g.h.length||g.over;
+ $('suggestMove').disabled=g.over||paused||g.turn!==humanPlayer;
+ $('pauseMatch').textContent=paused?'Återuppta match':'Pausa match';
+ if(message)actionStatus(message);
+}
+function cancelBot(){if(botTimer!==null){clearTimeout(botTimer);botTimer=null}simToken++}
+function completeMatch(message){cancelBot();setMode('pre');paused=false;clearSuggestion();updatePlayerNames();render(message)}
+function botMove(){
+ if(matchMode!=='bot'||g.over||paused||g.turn===humanPlayer)return;
+ const player=g.turn,i=bot.choose(g,player);
+ if(i<0||!g.valid(i)){actionStatus('Botten hittade inget giltigt drag.');return}
+ const result=g.play(i);
+ if(result.over){completeMatch(result.winner?(result.winner===1?'Blå vann matchen.':'Röd vann matchen.'):'Matchen blev oavgjord.');return}
+ render(result.captured?(player===1?'Blå':'Röd')+' fångade '+result.captured+' rutor.':'Botten gjorde sitt drag.');
+}
+function human(i){
+ if(matchMode==='pre'||paused||g.over||(matchMode==='bot'&&g.turn!==humanPlayer)||!g.valid(i))return;
+ clearSuggestion();const player=g.turn,result=g.play(i);
+ if(result.over){completeMatch(result.winner?(result.winner===1?'Blå vann matchen.':'Röd vann matchen.'):'Matchen blev oavgjord.');return}
+ render(result.captured?(player===1?'Blå':'Röd')+' fångade '+result.captured+' rutor.':(player===1?'Blå':'Röd')+' placerade sin markör.');
+ if(matchMode==='bot'&&g.turn!==humanPlayer)botTimer=setTimeout(()=>{botTimer=null;botMove()},160);
+}
+function startMatch(){
+ cancelBot();g.reset();paused=false;clearSuggestion();humanPlayer=Number($('humanSide').value);
+ const vsBot=$('botChoice').value==='simple';setMode(vsBot?'bot':'player');updatePlayerNames();
+ render(vsBot?'Matchen har startat mot enkel bot.':'Matchen har startat för två spelare. Röd börjar.');
+ if(vsBot&&g.turn!==humanPlayer)botTimer=setTimeout(()=>{botTimer=null;botMove()},160);
+}
+function resign(){
+ if(!confirm('Vill du lämna matchen och ge upp?'))return;
+ const leaving=matchMode==='bot'?humanPlayer:Number(prompt('Vilken spelare ger upp? Ange 1 eller 2.','1'));
+ if(leaving!==1&&leaving!==2)return;
+ g.over=true;g.winner=3-leaving;completeMatch(g.winner===1?'Blå vinner – Röd lämnade matchen.':'Röd vinner – Blå lämnade matchen.');
+}
+$('startMatch').addEventListener('click',startMatch);
+$('botPickerToggle').addEventListener('click',()=>{const panel=$('botPicker');panel.hidden=!panel.hidden;$('botPickerToggle').setAttribute('aria-expanded',String(!panel.hidden));$('matchSettingsPanel').hidden=true;$('settingsToggle').setAttribute('aria-expanded','false')});
+$('settingsToggle').addEventListener('click',()=>{const panel=$('matchSettingsPanel');panel.hidden=!panel.hidden;$('settingsToggle').setAttribute('aria-expanded',String(!panel.hidden));$('botPicker').hidden=true;$('botPickerToggle').setAttribute('aria-expanded','false')});
+$('preLeave').addEventListener('click',()=>{cancelBot();g.reset();clearSuggestion();render('Du har lämnat den förberedda matchen.');actionStatus('Ingen match är aktiv.')});
+$('undoMatch').addEventListener('click',()=>{if(matchMode!=='bot'||!g.h.length)return;clearSuggestion();g.undo();if(g.turn!==humanPlayer&&g.h.length)g.undo();render('Senaste draget ångrades.')});
+$('suggestMove').addEventListener('click',()=>{
+ if(matchMode!=='bot'||g.turn!==humanPlayer||paused||g.over)return;
+ clearSuggestion();const move=bot.choose(g,humanPlayer);
+ if(move<0||!g.valid(move)){actionStatus('Det finns inget förslag just nu.');return}
+ suggested=move;cells[move].classList.add('suggested-move');const[x,y]=xy(move);
+ actionStatus('Förslag: '+String.fromCharCode(65+y)+(x+1)+'. Draget är markerat på brädet.');
+});
+$('botResign').addEventListener('click',resign);$('playerResign').addEventListener('click',resign);
+$('pauseMatch').addEventListener('click',()=>{
+ if(matchMode!=='player')return;
+ if(paused){paused=false;render('Matchen återupptas.');return}
+ if(confirm('Vill du fråga den andra spelaren om paus?')){paused=true;render('Matchen är pausad. Tryck Återuppta match när ni vill fortsätta.')}
+});
+$('offerDraw').addEventListener('click',()=>{
+ if(matchMode!=='player'||g.over)return;
+ if(confirm('Erbjud den andra spelaren oavgjort?\n\nOK = acceptera oavgjort\nAvbryt = fortsätt spela')){
+  g.over=true;g.winner=0;completeMatch('Matchen avslutades som oavgjord efter remianbud.');
+ }else actionStatus('Remianbudet avböjdes. Matchen fortsätter.');
+});
+updatePlayerNames();setMode('pre');render('Röd börjar när matchen startar.');
 })();
 </script></body></html>
