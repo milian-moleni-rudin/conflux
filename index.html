@@ -151,6 +151,12 @@ html,body{width:100%;height:100%;overflow:hidden}
   .board{grid-column:2}
   .axis-right{grid-column:3}
 }
+
+/* Balance the outer left margin with the board-to-sidebar spacing on desktop. */
+@media(min-width:901px){
+  :root{--layout-width:min(calc(100vw - 64px),calc((100dvh - 116px)*2.35))}
+  .game{padding:8px 0 12px}
+}
 </style></head><body><nav class="topbar" aria-label="Huvudmeny"><div class="topbar-brand">Conflux</div><div class="topbar-links"><span>Spela</span><span>Pussel</span><span>Turneringar</span><span>Regler</span></div><div class="profile-icon" aria-label="Profil"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"></circle><path d="M4.8 20c.6-3.6 3.2-5.5 7.2-5.5s6.6 1.9 7.2 5.5"></path></svg></div></nav><main class="page"><section class="game"><div class="center"><div class="board-shell"><div class="axis-top" id="axisTop" aria-hidden="true"></div><div class="board" id="board" role="grid" aria-label="Spelplan 35 gånger 25"></div><div class="axis-right" id="axisRight" aria-hidden="true"></div></div></div><aside class="score-panel" aria-label="Matchresultat"><div class="scoreboard"><div class="score-names" aria-label="Spelare">
 <div class="player-id player-red">
 <div class="player-avatar red-avatar" aria-label="Profilbild Spelare 1">
